@@ -1,104 +1,54 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Sarafi Management System</title>
+<x-guest-layout>
+    <h1>{{ __('ui.welcome_back') }}</h1>
+    <p class="auth-intro">{{ __('ui.sign_in_continue') }}</p>
+    <!-- Session Status -->
+    <x-auth-session-status class="mb-4" :status="session('status')" />
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+    <form method="POST" action="{{ route('login') }}">
+        @csrf
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f4f6f8;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
+        <!-- Email Address -->
+        <div>
+            <x-input-label for="email" :value="__('Email')" />
+            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
+            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        </div>
 
-        .login-container {
-            width: 100%;
-            max-width: 400px;
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-        }
+        <!-- Password -->
+        <div class="mt-4">
+            <x-input-label for="password" :value="__('Password')" />
 
-        h1 {
-            text-align: center;
-            margin-bottom: 25px;
-        }
+            <x-text-input id="password" class="block mt-1 w-full"
+                            type="password"
+                            name="password"
+                            required autocomplete="current-password" />
 
-        .form-group {
-            margin-bottom: 18px;
-        }
+            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        </div>
 
-        label {
-            display: block;
-            margin-bottom: 7px;
-            font-weight: bold;
-        }
+        <!-- Remember Me -->
+        <div class="block mt-4">
+            <label for="remember_me" class="inline-flex items-center">
+                <input id="remember_me" type="checkbox" class="rounded dark:bg-gray-900 border-gray-300 dark:border-gray-700 text-indigo-600 shadow-sm focus:ring-indigo-500 dark:focus:ring-indigo-600 dark:focus:ring-offset-gray-800" name="remember">
+                <span class="ms-2 text-sm text-gray-600 dark:text-gray-400">{{ __('ui.remember_me') }}</span>
+            </label>
+        </div>
 
-        input {
-            width: 100%;
-            padding: 11px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-        }
+        <div class="flex items-center justify-end mt-4">
+            @if (Route::has('password.request'))
+                <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800" href="{{ route('password.request') }}">
+                    {{ __('ui.forgot_password') }}
+                </a>
+            @endif
 
-        button {
-            width: 100%;
-            padding: 12px;
-            border: none;
-            border-radius: 6px;
-            background: #2563eb;
-            color: white;
-            font-size: 16px;
-            cursor: pointer;
-        }
+            <x-primary-button class="ms-3">
+                {{ __('ui.log_in') }}
+            </x-primary-button>
+        </div>
+    </form>
 
-        button:hover {
-            background: #1d4ed8;
-        }
-    </style>
-</head>
-
-<body>
-
-    <div class="login-container">
-        <h1>Login</h1>
-
-        <form>
-            <div class="form-group">
-                <label for="email">Email</label>
-                <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    placeholder="Enter your email"
-                    required
-                >
-            </div>
-
-            <div class="form-group">
-                <label for="password">Password</label>
-                <input
-                    type="password"
-                    id="password"
-                    name="password"
-                    placeholder="Enter your password"
-                    required
-                >
-            </div>
-
-            <button type="submit">Login</button>
-        </form>
-    </div>
-
-</body>
-</html>
+    <p class="mt-4 text-center text-sm text-gray-600 dark:text-gray-400">
+        {{ __('ui.no_account') }}
+        <a class="font-medium text-indigo-600 underline hover:text-indigo-500" href="{{ route('register') }}">{{ __('ui.create_account') }}</a>
+    </p>
+</x-guest-layout>

@@ -1,0 +1,42 @@
+.home-feature-mark {
+    display: grid;
+    width: 46px;
+    height: 46px;
+    place-items: center;
+    margin-bottom: 1rem;
+    border: 1px solid #d3dfeb;
+    border-radius: .9rem;
+    color: var(--navy-900);
+    background: var(--blue-100);
+    font-size: .82rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+}
+
+.testimonials-container {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+}
+
+.testimonial-card .feedback {
+    margin-top: .85rem;
+    color: #b8892e;
+    font-size: 1rem;
+    letter-spacing: .12em;
+}
+
+.faq-item {
+    padding: 1.1rem 1.25rem;
+}
+
+.faq-item h3 {
+    margin: 0;
+    color: var(--navy-900);
+    font-size: 1rem;
+}
+
+.faq-item p {
+    display: block;
+    margin: .55rem 0 0;
+    padding: 0;
+    color: var(--muted);
+}

@@ -1,0 +1,5 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{font:11px DejaVu Sans,sans-serif;color:#172033}h1{color:#0f766e}table{border-collapse:collapse;width:100%;margin-top:20px}th,td{border:1px solid #ccd2dc;padding:6px;text-align:left}th{background:#e8eef2}.meta{color:#667085}</style></head><body>
+<h1>Atlantic Oil &amp; Lubricants</h1><h2>{{ \Illuminate\Support\Str::headline($type) }} report</h2><p class="meta">Generated {{ now()->format('Y-m-d H:i') }} · Base currency totals</p>
+<table><thead><tr>@foreach(array_keys($rows[0] ?? ['Report'=>'No data']) as $column)<th>{{ $column }}</th>@endforeach</tr></thead><tbody>@forelse($rows as $row)<tr>@foreach($row as $value)<td>{{ is_numeric($value) ? number_format((float)$value, 2) : $value }}</td>@endforeach</tr>@empty<tr><td>No records for the selected filters.</td></tr>@endforelse</tbody></table>
+<p>Totals: @foreach($totals as $key=>$value){{ $key }} {{ number_format((float)$value,2) }}@if(!$loop->last) · @endif @endforeach</p>
+</body></html>

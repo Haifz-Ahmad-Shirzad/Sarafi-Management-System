@@ -1,0 +1,19 @@
+@extends('layouts.app')
+@section('title', __('ui.add_product').' | Atlantic Oil')
+@section('content')
+<div class="crud-container"><div class="crud-card crud-form-card"><h1>{{ __('ui.add_product') }}</h1><p>{{ __('ui.enter_product_details') }}</p>
+@if($errors->any())<div class="crud-alert crud-alert--error" role="alert">Please review the highlighted fields.</div>@endif
+<form class="crud-form" action="{{ route('products.store') }}" method="POST">@csrf
+    <div class="form-field"><label for="sku">SKU</label><input id="sku" name="sku" value="{{ old('sku') }}" required maxlength="80">@error('sku')<p class="field-error">{{ $message }}</p>@enderror</div>
+    <div class="form-field"><label for="name">{{ __('ui.name') }}</label><input id="name" name="name" value="{{ old('name') }}" required maxlength="255">@error('name')<p class="field-error">{{ $message }}</p>@enderror</div>
+    <div class="form-field"><label for="category_id">{{ __('ui.category') }}</label><select id="category_id" name="category_id" required><option value="">Select a category</option>@foreach($categories as $category)<option value="{{ $category->id }}" @selected(old('category_id') == $category->id)>{{ $category->name }}</option>@endforeach</select>@error('category_id')<p class="field-error">{{ $message }}</p>@enderror</div>
+    <div class="form-field"><label for="brand_id">Brand</label><select id="brand_id" name="brand_id"><option value="">No brand</option>@foreach($brands as $brand)<option value="{{ $brand->id }}" @selected(old('brand_id') == $brand->id)>{{ $brand->name }}</option>@endforeach</select>@error('brand_id')<p class="field-error">{{ $message }}</p>@enderror</div>
+    <div class="form-field"><label for="base_unit_id">Base unit</label><select id="base_unit_id" name="base_unit_id" required><option value="">Select a unit</option>@foreach($units as $unit)<option value="{{ $unit->id }}" @selected(old('base_unit_id') == $unit->id)>{{ $unit->name }} ({{ $unit->code }})</option>@endforeach</select>@error('base_unit_id')<p class="field-error">{{ $message }}</p>@enderror</div>
+    <div class="form-field"><label for="description">Description</label><textarea id="description" name="description">{{ old('description') }}</textarea>@error('description')<p class="field-error">{{ $message }}</p>@enderror</div>
+    <div class="form-field"><label for="reorder_level">Reorder level</label><input id="reorder_level" type="number" min="0" step="0.001" name="reorder_level" value="{{ old('reorder_level', 0) }}" required>@error('reorder_level')<p class="field-error">{{ $message }}</p>@enderror</div>
+    <div class="form-field"><label for="default_purchase_cost">Default purchase cost (AFN)</label><input id="default_purchase_cost" type="number" min="0" step="0.01" name="default_purchase_cost" value="{{ old('default_purchase_cost', 0) }}" required>@error('default_purchase_cost')<p class="field-error">{{ $message }}</p>@enderror</div>
+    <div class="form-field"><label for="default_sale_price">Default sale price (AFN)</label><input id="default_sale_price" type="number" min="0" step="0.01" name="default_sale_price" value="{{ old('default_sale_price', 0) }}" required>@error('default_sale_price')<p class="field-error">{{ $message }}</p>@enderror</div>
+    <label><input type="checkbox" name="expiry_tracked" value="1" @checked(old('expiry_tracked'))> Track batch expiry dates</label>
+    <div class="form-actions"><a class="button-secondary" href="{{ route('products.index') }}">{{ __('ui.cancel') }}</a><button class="button" type="submit">{{ __('ui.save_product') }}</button></div>
+</form></div></div>
+@endsection

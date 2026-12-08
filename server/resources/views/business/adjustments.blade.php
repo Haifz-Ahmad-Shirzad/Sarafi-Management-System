@@ -1,0 +1,17 @@
+@extends('layouts.app')
+@section('title', 'Stock adjustments | Atlantic Management')
+@section('content')
+<div class="crud-container space-y-5">
+    <header class="crud-page-header"><div><p class="eyebrow">Inventory control</p><h1>Stock adjustments</h1><p>Adjustments are immediately approved and posted transactionally; negative stock is rejected.</p></div></header>
+    @if(session('success'))<div class="crud-alert crud-alert--success" role="status">{{ session('success') }}</div>@endif
+    @if($errors->any())<div class="crud-alert crud-alert--error" role="alert"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
+    <section class="crud-card p-5"><h2 class="text-xl font-semibold">Post stock count correction</h2><form method="POST" action="{{ route('business.adjustments.store') }}" class="mt-4 space-y-4">@csrf
+        <div class="grid gap-3 md:grid-cols-2"><label>Warehouse<select class="form-control" name="warehouse_id" required>@foreach($warehouses as $warehouse)<option value="{{ $warehouse->id }}">{{ $warehouse->name }}</option>@endforeach</select></label><label>Reason<input class="form-control" name="reason" required maxlength="2000" placeholder="Stock count variance, opening balance, damage correction"></label></div>
+        <div x-data="{lines:[0]}" class="space-y-3"><template x-for="(line,index) in lines" :key="line"><div class="grid gap-3 md:grid-cols-4"><label>Product batch<select class="form-control" :name="`items[${index}][product_batch_id]`" required>@foreach($batches as $batch)<option value="{{ $batch->id }}">{{ $batch->product->sku }} · {{ $batch->product->name }} · {{ $batch->batch_number }} ({{ $batch->product->baseUnit->code }})</option>@endforeach</select></label><label>Quantity change in base units<input class="form-control" type="number" step="0.001" :name="`items[${index}][quantity_delta]`" required placeholder="+10 or -2"></label><label>Unit cost for positive quantity<input class="form-control" type="number" min="0" step="0.01" :name="`items[${index}][unit_cost]`"></label><label>Line note<input class="form-control" :name="`items[${index}][notes]`"></label></div></template><button class="button-secondary" type="button" @click="lines.push(Date.now())">Add batch</button></div>
+        <button class="button" type="submit">Post adjustment</button>
+    </form></section>
+    <section class="crud-card p-5"><form class="mb-4 flex gap-3" method="GET"><label class="sr-only" for="search">Search adjustments</label><input id="search" class="form-control max-w-md" type="search" name="search" value="{{ request('search') }}"><button class="button-secondary">Search</button></form><div class="crud-table-wrap"><table class="crud-table"><thead><tr><th>Adjustment</th><th>Date</th><th>Warehouse</th><th>Reason</th><th>Items</th><th>Status</th></tr></thead><tbody>
+        @forelse($records as $record)<tr><td>{{ $record->adjustment_number }}</td><td>{{ $record->posted_at->format('Y-m-d H:i') }}</td><td>{{ $record->warehouse->name }}</td><td>{{ $record->reason }}</td><td>@foreach($record->items as $item)<div>{{ $item->product->sku }} · {{ $item->productBatch->batch_number }} · {{ $item->quantity_delta }}</div>@endforeach</td><td>{{ ucfirst($record->status) }}</td></tr>@empty<tr><td colspan="6">No stock adjustments yet.</td></tr>@endforelse
+        </tbody></table></div>{{ $records->links() }}</section>
+</div>
+@endsection

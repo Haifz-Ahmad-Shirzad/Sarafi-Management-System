@@ -1,1 +1,6 @@
 *.sqlite*
+*.db
+*.sql.gz
+*.dump
+*.backup
+*.sql

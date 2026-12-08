@@ -1,0 +1,22 @@
+@extends('layouts.app')
+@section('title', Str::headline($entity).' | Atlantic Management')
+@section('content')
+<div class="crud-container space-y-5">
+    <header class="crud-page-header"><div><p class="eyebrow">Atlantic catalog</p><h1>{{ Str::headline($entity) }}</h1><p>Manage reference values used by product and inventory records.</p></div></header>
+    @if(session('success'))<div class="crud-alert crud-alert--success" role="status">{{ session('success') }}</div>@endif
+    @if($errors->any())<div class="crud-alert crud-alert--error" role="alert"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
+    <nav class="crud-card flex gap-4 p-4" aria-label="Catalog management"><a href="{{ route('business.catalog.index',['entity'=>'categories']) }}">Categories</a><a href="{{ route('business.catalog.index',['entity'=>'brands']) }}">Brands</a><a href="{{ route('business.catalog.index',['entity'=>'units']) }}">Units</a><a href="{{ route('products.index') }}">Products</a></nav>
+    <section class="crud-card p-5"><h2 class="text-xl font-semibold">Add {{ Str::singular(Str::headline($entity)) }}</h2><form class="mt-4 grid gap-3 md:grid-cols-4" method="POST" action="{{ route('business.catalog.store',['entity'=>$entity]) }}">@csrf
+        @if($entity !== 'brands')<label>Code<input class="form-control" name="code" required maxlength="{{ $entity==='units'?16:64 }}"></label>@endif
+        <label>Name<input class="form-control" name="name" required maxlength="255"></label>
+        @if($entity==='categories')<label>Parent category<select class="form-control" name="parent_id"><option value="">No parent</option>@foreach($categories as $category)<option value="{{ $category->id }}">{{ $category->name }}</option>@endforeach</select></label>@endif
+        @if($entity==='units')<label>Symbol<input class="form-control" name="symbol" maxlength="16"></label><label>Decimal places<input class="form-control" type="number" min="0" max="6" name="decimal_places" value="3" required></label>@endif
+        <label class="flex items-center gap-2"><input type="checkbox" name="is_active" value="1" checked> Active</label><button class="button" type="submit">Create</button>
+    </form></section>
+    <section class="crud-card p-5"><form class="mb-4 flex gap-3" method="GET"><label class="sr-only" for="search">Search {{ $entity }}</label><input id="search" class="form-control max-w-md" type="search" name="search" value="{{ request('search') }}" placeholder="Search"><button class="button-secondary">Search</button></form>
+        <div class="crud-table-wrap"><table class="crud-table"><thead><tr><th>Reference</th><th>Name</th><th>Active</th><th>Linked records</th><th>Update</th><th>Remove</th></tr></thead><tbody>
+        @forelse($records as $record)<tr><td>{{ $record->code ?? '—' }}</td><td>{{ $record->name }}</td><td>{{ $record->is_active ? 'Yes' : 'No' }}</td><td>{{ $record->products_count ?? 0 }} products{{ $entity==='units' ? ' · '.$record->conversions_count.' conversions' : '' }}</td><td><form class="flex flex-wrap gap-2" method="POST" action="{{ route('business.catalog.update',['entity'=>$entity,'record'=>$record->id]) }}">@csrf @method('PUT') @if($entity !== 'brands')<input class="form-control w-24" name="code" value="{{ $record->code }}" required>@endif<input class="form-control min-w-32" name="name" value="{{ $record->name }}" required>@if($entity==='units')<input class="form-control w-20" name="symbol" value="{{ $record->symbol }}"><input class="form-control w-16" type="number" min="0" max="6" name="decimal_places" value="{{ $record->decimal_places }}" required>@endif @if($entity==='categories')<select class="form-control" name="parent_id"><option value="">No parent</option>@foreach($categories as $category)<option value="{{ $category->id }}" @selected($record->parent_id===$category->id)>{{ $category->name }}</option>@endforeach</select>@endif<input type="hidden" name="is_active" value="0"><label><input type="checkbox" name="is_active" value="1" @checked($record->is_active)> Active</label><button class="button-secondary">Save</button></form></td><td><form method="POST" action="{{ route('business.catalog.destroy',['entity'=>$entity,'record'=>$record->id]) }}">@csrf @method('DELETE')<button class="button-secondary" type="submit">Delete</button></form></td></tr>@empty<tr><td colspan="6">No references found.</td></tr>@endforelse
+        </tbody></table></div>{{ $records->links() }}
+    </section>
+</div>
+@endsection
