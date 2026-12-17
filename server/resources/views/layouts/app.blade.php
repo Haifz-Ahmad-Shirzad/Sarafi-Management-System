@@ -8,9 +8,6 @@
         <title>@yield('title', __('ui.management_title'))</title>
         <meta name="description" content="@yield('meta-description', __('ui.management_meta_description'))">
 
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800&display=swap" rel="stylesheet">
-
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
@@ -21,7 +18,7 @@
             <div class="workspace-frame">
                 <header class="workspace-page-head">
                     <div class="workspace-page-head__title">
-                        @isset($header){{ $header }}@endisset
+                        @isset($header){{ $header }}@else<h2>@yield('title', __('ui.management_title'))</h2>@endisset
                     </div>
                     <div class="workspace-page-head__meta">
                         @include('partials.language-switcher')

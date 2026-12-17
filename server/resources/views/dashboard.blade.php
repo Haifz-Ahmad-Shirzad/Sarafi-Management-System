@@ -1,51 +1,115 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex items-center justify-between">
-            <div>
-                <h2 class="text-xl font-semibold text-gray-800">{{ __('ui.dashboard_title') }}</h2>
-                <p class="mt-1 text-sm text-gray-500">{{ __('ui.dashboard_subtitle') }}</p>
-            </div>
+        <div>
+            <h2 class="text-xl font-bold text-slate-900">{{ __('ui.dashboard_title') }}</h2>
+            <p class="mt-1 text-sm text-slate-500">{{ __('ui.dashboard_subtitle') }}</p>
         </div>
     </x-slot>
-    <div class="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-        @if (session('success')) <div class="rounded bg-green-50 p-3 text-green-800">{{ session('success') }}</div> @endif
+    <div class="mx-auto w-full space-y-6">
+        @if (session('success'))
+            <div class="crud-alert crud-alert--success" role="status">{{ session('success') }}</div>
+        @endif
         <section aria-labelledby="aolms-dashboard-title" class="space-y-5">
-            <div><p class="text-sm font-semibold uppercase tracking-wide text-indigo-700">Atlantic Oil &amp; Lubricants</p><h1 id="aolms-dashboard-title" class="mt-1 text-2xl font-bold text-gray-900">Business overview</h1><p class="text-sm text-gray-600">Live figures from posted sales, purchases, expenses and inventory. Financial amounts use the base currency.</p></div>
-            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-                @foreach ([['Products', $businessStats['products']], ['Inventory units', number_format($businessStats['inventory_quantity'], 3)], ['Inventory value', number_format($businessStats['inventory_value'], 2)], ['Sales revenue', number_format($businessStats['sales_revenue'], 2)], ['Purchases', number_format($businessStats['purchase_total'], 2)], ['Expenses', number_format($businessStats['expenses'], 2)], ['Gross profit', number_format($businessStats['gross_profit'], 2)], ['Receivables', number_format($businessStats['receivables'], 2)], ['Payables', number_format($businessStats['payables'], 2)], ['Low stock items', $businessStats['low_stock_products']]] as [$label, $value])
-                    <article class="rounded-lg bg-white p-5 shadow-sm"><p class="text-sm text-gray-500">{{ $label }}</p><p class="mt-2 text-2xl font-semibold text-gray-900">{{ $value }}</p></article>
+            <div class="dashboard-hero">
+                <p class="dashboard-kicker">Atlantic Oil &amp; Lubricants</p>
+                <div class="flex flex-wrap items-end justify-between gap-5">
+                    <div class="min-w-0">
+                        <h1 id="aolms-dashboard-title">Business overview</h1>
+                        <p class="mt-2">Live figures from posted sales, purchases, expenses and inventory. Financial amounts use the base currency.</p>
+                    </div>
+                    @can('reports.view')
+                        <a class="button-secondary" href="{{ route('business.reports.index', ['type'=>'sales']) }}"><x-atlantic-icon name="chart"/> View reports</a>
+                    @endcan
+                </div>
+            </div>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                @foreach ([
+                    ['Sales revenue', number_format($businessStats['sales_revenue'], 2), 'chart'],
+                    ['Gross profit', number_format($businessStats['gross_profit'], 2), 'money'],
+                    ['Inventory value', number_format($businessStats['inventory_value'], 2), 'box'],
+                    ['Receivables', number_format($businessStats['receivables'], 2), 'receipt']
+                ] as [$label, $value, $icon])
+                    <article class="metric-card metric-card--featured">
+                        <div class="flex items-center gap-3"><span class="metric-icon"><x-atlantic-icon :name="$icon"/></span><p class="metric-label">{{ $label }}</p></div>
+                        <p class="metric-value">{{ $value }}</p>
+                    </article>
                 @endforeach
             </div>
-            <div class="grid gap-5 lg:grid-cols-2">
-                <article class="rounded-lg bg-white p-5 shadow-sm"><h2 class="font-semibold">Monthly sales and purchases</h2><div class="mt-4 h-64"><canvas id="business-sales-chart" aria-label="Monthly sales and purchases chart" role="img"></canvas></div></article>
-                <article class="rounded-lg bg-white p-5 shadow-sm"><h2 class="font-semibold">Inventory by product</h2><div class="mt-4 h-64"><canvas id="business-inventory-chart" aria-label="Inventory quantity by product chart" role="img"></canvas></div></article>
-                <article class="rounded-lg bg-white p-5 shadow-sm"><h2 class="font-semibold">Expenses by category</h2><div class="mt-4 h-64"><canvas id="business-expenses-chart" aria-label="Posted expenses by category in base currency" role="img"></canvas></div></article>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
+                @foreach ([
+                    ['Products', $businessStats['products'], 'grid'],
+                    ['Inventory units', number_format($businessStats['inventory_quantity'], 3), 'box'],
+                    ['Purchases', number_format($businessStats['purchase_total'], 2), 'arrow-in'],
+                    ['Expenses', number_format($businessStats['expenses'], 2), 'money'],
+                    ['Payables', number_format($businessStats['payables'], 2), 'card'],
+                    ['Low stock items', $businessStats['low_stock_products'], 'warning']
+                ] as [$label, $value, $icon])
+                    <article class="metric-card">
+                        <div class="flex items-center gap-3"><span class="metric-icon"><x-atlantic-icon :name="$icon"/></span><p class="metric-label">{{ $label }}</p></div>
+                        <p class="metric-value">{{ $value }}</p>
+                    </article>
+                @endforeach
             </div>
-            @if($lowStockProducts->isNotEmpty())<article class="overflow-x-auto rounded-lg bg-white p-5 shadow-sm"><h2 class="font-semibold">Reorder attention</h2><table class="mt-3 min-w-full text-sm"><thead><tr class="border-b text-left"><th class="p-2">SKU</th><th class="p-2">Product</th><th class="p-2">Reorder level</th></tr></thead><tbody>@foreach($lowStockProducts as $product)<tr class="border-b"><td class="p-2">{{ $product->sku }}</td><td class="p-2">{{ $product->name }}</td><td class="p-2">{{ $product->reorder_level }}</td></tr>@endforeach</tbody></table></article>@endif
-            <article class="overflow-x-auto rounded-lg bg-white p-5 shadow-sm"><h2 class="font-semibold">Recent sales</h2><table class="mt-3 min-w-full text-sm"><thead><tr class="border-b text-left"><th class="p-2">Invoice</th><th class="p-2">Customer</th><th class="p-2">Date</th><th class="p-2">Total</th></tr></thead><tbody>@forelse($recentSales as $sale)<tr class="border-b"><td class="p-2">{{ $sale->sale_number }}</td><td class="p-2">{{ $sale->customer?->name ?? 'Walk-in' }}</td><td class="p-2">{{ $sale->document_date->toDateString() }}</td><td class="p-2">{{ $sale->currency_code }} {{ number_format((float)$sale->total_amount, 2) }}</td></tr>@empty<tr><td class="p-3 text-gray-500" colspan="4">No posted sales yet.</td></tr>@endforelse</tbody></table></article>
+            <div class="grid gap-4 xl:grid-cols-3">
+                <article class="dashboard-panel xl:col-span-2">
+                    <h2>Monthly sales and purchases</h2><p class="panel-subtitle">Monthly posted transaction totals</p>
+                    <div class="h-72"><canvas id="business-sales-chart" aria-label="Monthly sales and purchases chart" role="img"></canvas></div>
+                </article>
+                <article class="dashboard-panel">
+                    <h2>Inventory by product</h2><p class="panel-subtitle">Units on hand</p>
+                    <div class="h-72"><canvas id="business-inventory-chart" aria-label="Inventory quantity by product chart" role="img"></canvas></div>
+                </article>
+                <article class="dashboard-panel">
+                    <h2>Expenses by category</h2><p class="panel-subtitle">Posted expenses in base currency</p>
+                    <div class="h-72"><canvas id="business-expenses-chart" aria-label="Posted expenses by category in base currency" role="img"></canvas></div>
+                </article>
+                <article class="dashboard-panel xl:col-span-2">
+                    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                        <h2>Recent sales</h2>
+                        @can('sales.view')<a class="button-secondary" href="{{ route('business.sales.index') }}">All sales</a>@endcan
+                    </div>
+                    <div class="overflow-x-auto rounded-xl border border-slate-200">
+                        <table class="min-w-full text-sm"><thead><tr><th>Invoice</th><th>Customer</th><th>Date</th><th>Total</th></tr></thead>
+                            <tbody>@forelse($recentSales as $sale)
+                                <tr><td>{{ $sale->sale_number }}</td><td>{{ $sale->customer?->name ?? 'Walk-in' }}</td><td>{{ $sale->document_date->toDateString() }}</td><td>{{ $sale->currency_code }} {{ number_format((float)$sale->total_amount, 2) }}</td></tr>
+                            @empty<tr><td colspan="4">No posted sales yet.</td></tr>@endforelse</tbody>
+                        </table>
+                    </div>
+                </article>
+            </div>
+            @if($lowStockProducts->isNotEmpty())
+                <article class="dashboard-panel">
+                    <h2>Reorder attention</h2><p class="panel-subtitle">Products below their reorder threshold</p>
+                    <div class="overflow-x-auto rounded-xl border border-slate-200">
+                        <table class="min-w-full text-sm"><thead><tr><th>SKU</th><th>Product</th><th>Reorder level</th></tr></thead>
+                            <tbody>@foreach($lowStockProducts as $product)<tr><td>{{ $product->sku }}</td><td>{{ $product->name }}</td><td>{{ $product->reorder_level }}</td></tr>@endforeach</tbody>
+                        </table>
+                    </div>
+                </article>
+            @endif
         </section>
-        <section class="rounded-lg bg-white p-6 shadow-sm">
-                <div class="flex items-center justify-between">
-                    <h3 class="font-semibold text-gray-900">{{ __('ui.notifications') }}</h3>
-                    @if ($unreadNotifications->isNotEmpty())
-                        <form method="POST" action="{{ route('notifications.read-all') }}">@csrf<button class="text-xs text-indigo-700">{{ __('ui.mark_read') }}</button></form>
-                    @endif
-                </div>
-                <div class="mt-4 space-y-4">
-                    @forelse ($unreadNotifications as $notification)
-                        <a href="{{ $notification->data['url'] ?? route('dashboard') }}" class="block border-b pb-3 last:border-0">
-                            <p class="text-sm font-medium">{{ isset($notification->data['title_key']) ? __('ui.' . $notification->data['title_key']) : ($notification->data['title'] ?? __('ui.notification')) }}</p>
-                            <p class="mt-1 text-xs text-gray-500">{{ isset($notification->data['message_key']) ? __('ui.' . $notification->data['message_key'], $notification->data['message_data'] ?? []) : ($notification->data['message'] ?? '') }}</p>
-                        </a>
-                    @empty
-                        <p class="text-sm text-gray-500">{{ __('ui.no_unread') }}</p>
-                    @endforelse
-                </div>
-        </section>
+        <article class="dashboard-panel">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2>{{ __('ui.notifications') }}</h2>
+                @if ($unreadNotifications->isNotEmpty())
+                    <form method="POST" action="{{ route('notifications.read-all') }}">@csrf<button class="button-secondary">{{ __('ui.mark_read') }}</button></form>
+                @endif
+            </div>
+            <div class="mt-4 grid gap-3 lg:grid-cols-2">
+                @forelse ($unreadNotifications as $notification)
+                    <a href="{{ $notification->data['url'] ?? route('dashboard') }}" class="notification-item block hover:bg-slate-50">
+                        <p class="text-sm font-bold text-slate-900">{{ isset($notification->data['title_key']) ? __('ui.' . $notification->data['title_key']) : ($notification->data['title'] ?? __('ui.notification')) }}</p>
+                        <p class="mt-1 text-sm text-slate-500">{{ isset($notification->data['message_key']) ? __('ui.' . $notification->data['message_key'], $notification->data['message_data'] ?? []) : ($notification->data['message'] ?? '') }}</p>
+                    </a>
+                @empty
+                    <p class="text-sm text-slate-500">{{ __('ui.no_unread') }}</p>
+                @endforelse
+            </div>
+        </article>
     </div>
-<script>
-    window.businessSalesChartData = {{ Illuminate\Support\Js::from($salesByMonth) }};
-    window.businessInventoryChartData = {{ Illuminate\Support\Js::from($inventoryByProduct) }};
-    window.businessExpensesChartData = {{ Illuminate\Support\Js::from($expensesByCategory) }};
-</script>
+    <script>
+        window.businessSalesChartData = {{ Illuminate\Support\Js::from($salesByMonth) }};
+        window.businessInventoryChartData = {{ Illuminate\Support\Js::from($inventoryByProduct) }};
+        window.businessExpensesChartData = {{ Illuminate\Support\Js::from($expensesByCategory) }};
+    </script>
 </x-app-layout>

@@ -9,7 +9,7 @@
     <div class="hero__copy"><p class="eyebrow">Atlantic Oil & Lubricants</p>
         <h1>{{ __('public.home_heading') }}</h1>
         <p>{{ __('public.home_intro') }}</p>
-        <div class="hero__actions"><a class="hero-btn" href="{{ route('products.index') }}">{{ __('public.view_products') }} <i class="fas fa-arrow-left" aria-hidden="true"></i></a><a class="button-secondary" href="{{ route('contact') }}">{{ __('public.contact_action') }}</a></div>
+        <div class="hero__actions"><a class="hero-btn" href="{{ route('products.index') }}">{{ __('public.view_products') }} <span aria-hidden="true">→</span></a><a class="button-secondary" href="{{ route('contact') }}">{{ __('public.contact_action') }}</a></div>
     </div>
     <div class="hero__media"><img src="{{ asset('images/products-all.webp') }}" alt="{{ __('public.home_image_alt') }}"></div>
 </div></section>
@@ -19,7 +19,7 @@
     <div class="features-grid">
         @foreach (__('public.home_features') as $feature)
             <article class="feature-card">
-                <span class="home-feature-mark" aria-hidden="true">{{ $loop->iteration }}</span>
+                <span class="home-feature-mark" aria-hidden="true"><x-atlantic-icon :name="['shield', 'adjust', 'leaf', 'check'][$loop->index] ?? 'check'"/></span>
                 <h3>{{ $feature['title'] }}</h3>
                 <p>{{ $feature['copy'] }}</p>
             </article>

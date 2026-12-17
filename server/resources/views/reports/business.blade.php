@@ -4,7 +4,7 @@
 <div class="crud-container space-y-5">
     <header class="crud-page-header"><div><p class="eyebrow">Atlantic business operations</p><h1>Business reports</h1><p>Filtered database reports with PDF and Excel exports. Financial totals use the base currency.</p></div></header>
     <nav class="crud-card flex flex-wrap gap-3 p-4" aria-label="Report types">
-        @foreach(['sales'=>'Sales','purchases'=>'Purchases','inventory'=>'Inventory','expenses'=>'Expenses','customer-balances'=>'Customer balances','supplier-balances'=>'Supplier balances','profit'=>'Profit'] as $slug=>$label)<a href="{{ route('business.reports.index', ['type'=>$slug]) }}">{{ $label }}</a>@endforeach
+        @foreach(['sales'=>'Sales','purchases'=>'Purchases','inventory'=>'Inventory','expenses'=>'Expenses','customer-balances'=>'Customer balances','supplier-balances'=>'Supplier balances','profit'=>'Profit'] as $slug=>$label)<a @if($type === $slug) aria-current="page" @endif href="{{ route('business.reports.index', ['type'=>$slug]) }}">{{ $label }}</a>@endforeach
     </nav>
     <section class="crud-card p-5">
         <form class="flex flex-wrap items-end gap-3" method="GET">

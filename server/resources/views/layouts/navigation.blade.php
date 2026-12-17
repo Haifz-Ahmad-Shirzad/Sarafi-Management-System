@@ -8,47 +8,47 @@
         <div class="workspace-sidebar__label">{{ __('ui.workspace') }}</div>
         <nav class="workspace-nav" aria-label="{{ __('ui.workspace') }}">
             <a href="{{ route('dashboard') }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('dashboard')])>
-                <span class="workspace-nav__icon">◫</span><span>{{ __('ui.overview') }}</span>
+                <span class="workspace-nav__icon"><x-atlantic-icon name="grid"/></span><span>{{ __('ui.overview') }}</span>
             </a>
             @if (Auth::user()->can('imports.view'))
-                <a href="{{ route('business.imports.index') }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('business.imports.*')])><span class="workspace-nav__icon">⇢</span><span>Imports</span></a>
-                <a href="{{ route('business.shipments.index') }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('business.shipments.*')])><span class="workspace-nav__icon">▱</span><span>Shipments</span></a>
-                <a href="{{ route('business.receipts.index') }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('business.receipts.*')])><span class="workspace-nav__icon">↓</span><span>Goods receipts</span></a>
-                <a href="{{ route('business.landed-costs.index') }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('business.landed-costs.*')])><span class="workspace-nav__icon">¤</span><span>Landed costs</span></a>
-                <a href="{{ route('business.suppliers.index') }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('business.suppliers.*')])><span class="workspace-nav__icon">♙</span><span>Suppliers</span></a>
+                <a href="{{ route('business.imports.index') }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('business.imports.*')])><span class="workspace-nav__icon"><x-atlantic-icon name="arrow-in"/></span><span>Imports</span></a>
+                <a href="{{ route('business.shipments.index') }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('business.shipments.*')])><span class="workspace-nav__icon"><x-atlantic-icon name="truck"/></span><span>Shipments</span></a>
+                <a href="{{ route('business.receipts.index') }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('business.receipts.*')])><span class="workspace-nav__icon"><x-atlantic-icon name="arrow-in"/></span><span>Goods receipts</span></a>
+                <a href="{{ route('business.landed-costs.index') }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('business.landed-costs.*')])><span class="workspace-nav__icon"><x-atlantic-icon name="money"/></span><span>Landed costs</span></a>
+                <a href="{{ route('business.suppliers.index') }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('business.suppliers.*')])><span class="workspace-nav__icon"><x-atlantic-icon name="users"/></span><span>Suppliers</span></a>
             @endif
             @if (Auth::user()->can('sales.view'))
-                <a href="{{ route('business.sales.index') }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('business.sales.*')])><span class="workspace-nav__icon">▤</span><span>Sales</span></a>
+                <a href="{{ route('business.sales.index') }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('business.sales.*', 'business.stripe.*')])><span class="workspace-nav__icon"><x-atlantic-icon name="receipt"/></span><span>Sales</span></a>
             @endif
             @if (Auth::user()->can('sales.manage'))
-                <a href="{{ route('business.returns.sales.index') }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('business.returns.sales.*')])><span class="workspace-nav__icon">↩</span><span>Sales returns</span></a>
+                <a href="{{ route('business.returns.sales.index') }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('business.returns.sales.*')])><span class="workspace-nav__icon"><x-atlantic-icon name="return"/></span><span>Sales returns</span></a>
             @endif
             @if (Auth::user()->can('purchasing.manage'))
-                <a href="{{ route('business.returns.purchases.index') }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('business.returns.purchases.*')])><span class="workspace-nav__icon">↩</span><span>Purchase returns</span></a>
+                <a href="{{ route('business.returns.purchases.index') }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('business.returns.purchases.*')])><span class="workspace-nav__icon"><x-atlantic-icon name="return"/></span><span>Purchase returns</span></a>
             @endif
             @if (Auth::user()->can('catalog.manage'))
-                <a href="{{ route('business.catalog.index', ['entity' => 'categories']) }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('business.catalog.*')])><span class="workspace-nav__icon">▦</span><span>Catalog setup</span></a>
+                <a href="{{ route('business.catalog.index', ['entity' => 'categories']) }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('business.catalog.*')])><span class="workspace-nav__icon"><x-atlantic-icon name="box"/></span><span>Catalog setup</span></a>
             @endif
             @if (Auth::user()->can('inventory.view'))
-                <a href="{{ route('business.inventory.index') }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('business.inventory.*')])><span class="workspace-nav__icon">▦</span><span>Inventory</span></a>
+                <a href="{{ route('business.inventory.index') }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('business.inventory.*')])><span class="workspace-nav__icon"><x-atlantic-icon name="box"/></span><span>Inventory</span></a>
             @endif
             @if (Auth::user()->can('inventory.manage'))
-                <a href="{{ route('business.adjustments.index') }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('business.adjustments.*')])><span class="workspace-nav__icon">±</span><span>Stock adjustments</span></a>
+                <a href="{{ route('business.adjustments.index') }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('business.adjustments.*')])><span class="workspace-nav__icon"><x-atlantic-icon name="adjust"/></span><span>Stock adjustments</span></a>
             @endif
             @if (Auth::user()->can('finance.view'))
-                <a href="{{ route('business.payments.index') }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('business.payments.*')])><span class="workspace-nav__icon">¤</span><span>Payments</span></a>
-                <a href="{{ route('business.expenses.index') }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('business.expenses.*')])><span class="workspace-nav__icon">−</span><span>Expenses</span></a>
+                <a href="{{ route('business.payments.index') }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('business.payments.*')])><span class="workspace-nav__icon"><x-atlantic-icon name="money"/></span><span>Payments</span></a>
+                <a href="{{ route('business.expenses.index') }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('business.expenses.*')])><span class="workspace-nav__icon"><x-atlantic-icon name="money"/></span><span>Expenses</span></a>
             @endif
             @if (Auth::user()->can('customers.view'))
                 <a href="{{ route('customers.index') }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('customers.*')])>
-                    <span class="workspace-nav__icon">♙</span><span>{{ __('ui.customers') }}</span>
+                    <span class="workspace-nav__icon"><x-atlantic-icon name="users"/></span><span>{{ __('ui.customers') }}</span>
                 </a>
             @endif
             @if (Auth::user()->can('reports.view'))
                 <a href="{{ route('reports.index') }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('reports.*')])>
-                    <span class="workspace-nav__icon">▤</span><span>{{ __('ui.reports') }}</span>
+                    <span class="workspace-nav__icon"><x-atlantic-icon name="receipt"/></span><span>{{ __('ui.reports') }}</span>
                 </a>
-                <a href="{{ route('business.reports.index', ['type' => 'sales']) }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('business.reports.*')])><span class="workspace-nav__icon">▤</span><span>Atlantic reports</span></a>
+                <a href="{{ route('business.reports.index', ['type' => 'sales']) }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('business.reports.*')])><span class="workspace-nav__icon"><x-atlantic-icon name="receipt"/></span><span>Atlantic reports</span></a>
             @endif
 
             @if (Auth::user()->can('users.manage') || Auth::user()->can('content.manage') || Auth::user()->can('catalog.view'))
@@ -56,18 +56,18 @@
             @endif
             @if (Auth::user()->can('users.manage'))
                 <a href="{{ route('users.index') }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('users.*')])>
-                <span class="workspace-nav__icon">♧</span><span>{{ __('ui.team_access') }}</span>
+                <span class="workspace-nav__icon"><x-atlantic-icon name="users"/></span><span>{{ __('ui.team_access') }}</span>
                 </a>
             @endif
             @if (Auth::user()->can('content.manage') || Auth::user()->can('catalog.view'))
                 <a href="{{ route('products.index') }}" @class(['workspace-nav__link', 'is-active' => request()->routeIs('products.*', 'services.*', 'blog.*')])>
-                <span class="workspace-nav__icon">▣</span><span>{{ __('ui.website_content') }}</span>
+                <span class="workspace-nav__icon"><x-atlantic-icon name="web"/></span><span>{{ __('ui.website_content') }}</span>
                 </a>
             @endif
         </nav>
 
         <div class="workspace-sidebar__bottom">
-            <a class="workspace-nav__link" href="{{ route('home') }}"><span class="workspace-nav__icon">↗</span><span>{{ __('ui.visit_public_site') }}</span></a>
+            <a class="workspace-nav__link" href="{{ route('home') }}"><span class="workspace-nav__icon"><x-atlantic-icon name="external"/></span><span>{{ __('ui.visit_public_site') }}</span></a>
             <div class="workspace-user">
                 <span class="workspace-user__avatar">{{ mb_strtoupper(mb_substr(Auth::user()->name, 0, 1)) }}</span>
                 <span class="workspace-user__details"><strong>{{ Auth::user()->name }}</strong><small>{{ Auth::user()->roles->isEmpty() ? __('ui.team_member') : __('ui.role_' . Auth::user()->roles->first()->slug) }}</small></span>
