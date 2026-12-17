@@ -5,6 +5,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExchangeTransactionController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\StripeTestController;
 use App\Http\Controllers\UserManagementController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -60,3 +61,5 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         })->name('notifications.read-all');
     });
 });
+
+Route::post('/stripe-test/webhook', [StripeTestController::class, 'webhook']);

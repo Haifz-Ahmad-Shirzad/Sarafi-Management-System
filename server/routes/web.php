@@ -18,6 +18,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReturnController;
 use App\Http\Controllers\ServicesController;
 use App\Http\Controllers\StockAdjustmentController;
+use App\Http\Controllers\StripeTestController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\TestController;
 use App\Http\Controllers\UserManagementController;
@@ -140,6 +141,11 @@ Route::resource('services', ServicesController::class)->only(['index', 'show']);
 Route::resource('blog', BlogController::class)->only(['index', 'show']);
 
 Route::middleware('auth')->prefix('business')->name('business.')->group(function (): void {
+    Route::middleware(['permission:sales.view', 'permission:finance.manage'])->prefix('sales/{sale}/stripe-test')->name('stripe.')->group(function (): void {
+        Route::get('/', [StripeTestController::class, 'show'])->name('show');
+        Route::post('/', [StripeTestController::class, 'start'])->middleware('throttle:10,1')->name('start');
+        Route::post('/cancel', [StripeTestController::class, 'cancel'])->name('cancel');
+    });
     Route::middleware('permission:sales.manage')->prefix('returns/sales')->name('returns.sales.')->group(function (): void {
         Route::get('/', [ReturnController::class, 'sales'])->name('index');
         Route::post('/', [ReturnController::class, 'storeSales'])->name('store');
