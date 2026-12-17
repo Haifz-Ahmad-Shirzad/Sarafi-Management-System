@@ -140,7 +140,16 @@
     <section class="crud-card p-6"><form class="mb-4 flex flex-wrap gap-3" method="GET"><label class="sr-only" for="search">Search {{ $section }}</label><input class="form-control max-w-md" id="search" name="search" value="{{ request('search') }}" placeholder="Search {{ $section }}">
         @php($sortOptions = match($section) { 'imports' => ['date'=>'Date','number'=>'Order number','status'=>'Status'], 'shipments' => ['date'=>'Date','number'=>'Shipment number','status'=>'Status'], 'receipts' => ['date'=>'Received','number'=>'Receipt number','status'=>'Status'], 'landed-costs' => ['date'=>'Date','type'=>'Expense type','amount'=>'Amount','status'=>'Status'], 'sales' => ['date'=>'Date','number'=>'Invoice number','total'=>'Total','status'=>'Status'], 'payments' => ['date'=>'Paid at','number'=>'Payment number','amount'=>'Amount','type'=>'Payment type'], 'expenses' => ['date'=>'Date','number'=>'Expense number','amount'=>'Amount','status'=>'Status'], 'inventory' => ['name'=>'Product','sku'=>'SKU','quantity'=>'Quantity','value'=>'Inventory value'], default => [] })
         @if($sortOptions !== [])<label>Sort by<select class="form-control" name="sort">@foreach($sortOptions as $key=>$label)<option value="{{ $key }}" @selected(request('sort', array_key_first($sortOptions))===$key)>{{ $label }}</option>@endforeach</select></label><label>Direction<select class="form-control" name="direction"><option value="desc" @selected(request('direction','desc')==='desc')>Descending</option><option value="asc" @selected(request('direction')==='asc')>Ascending</option></select></label>@endif
-        @if($section === 'sales' && request()->filled('status'))<input type="hidden" name="status" value="{{ request('status') }}">@endif
+        @if($section === 'sales')
+            <label>Status
+                <select class="form-control" name="status">
+                    <option value="">All statuses</option>
+                    @foreach(['draft', 'posted'] as $status)
+                        <option value="{{ $status }}" @selected(request('status') === $status)>{{ ucfirst($status) }}</option>
+                    @endforeach
+                </select>
+            </label>
+        @endif
         <button class="button-secondary" type="submit">Apply</button></form>
         <div class="crud-table-wrap"><table class="crud-table"><thead><tr>@if($section === 'imports')<th>Order</th><th>Supplier</th><th>Date</th><th>Status</th><th>Lines</th>@elseif($section === 'shipments')<th>Shipment</th><th>Import order</th><th>Route</th><th>Tracking</th><th>Status</th><th>Customs records</th>@elseif($section === 'receipts')<th>Receipt</th><th>Shipment</th><th>Warehouse</th><th>Received</th><th>Status</th><th>Action</th>@elseif($section === 'landed-costs')<th>Expense</th><th>Shipment</th><th>Type</th><th>Amount</th><th>Capitalizable</th><th>Status</th><th>Action</th>@elseif($section === 'sales')<th>Sale</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th>@elseif($section === 'inventory')<th>SKU</th><th>Product</th><th>Warehouse</th><th>On hand</th><th>Average cost</th><th>Value</th>@elseif($section === 'payments')<th>Payment</th><th>Party</th><th>Direction</th><th>Amount</th><th>Unallocated</th><th>Paid at</th>@else<th>Expense</th><th>Category</th><th>Date</th><th>Total</th><th>Paid</th><th>Balance</th>@endif</tr></thead><tbody>
         @forelse($records as $record)

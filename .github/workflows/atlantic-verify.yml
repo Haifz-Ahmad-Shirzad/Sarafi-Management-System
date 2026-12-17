@@ -11,6 +11,7 @@ jobs:
         working-directory: server
     env:
       APP_ENV: testing
+      CACHE_STORE: array
       DB_CONNECTION: sqlite
       DB_DATABASE: ':memory:'
     steps:

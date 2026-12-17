@@ -281,6 +281,6 @@ class BusinessController extends Controller
             $key = $default;
         }
         $direction = strtolower($request->string('direction')->toString()) === 'asc' ? 'asc' : 'desc';
-        $query->orderBy($columns[$key], $direction);
+        $query->orderBy($columns[$key], $direction)->orderBy($query->getModel()->getQualifiedKeyName(), $direction);
     }
 }

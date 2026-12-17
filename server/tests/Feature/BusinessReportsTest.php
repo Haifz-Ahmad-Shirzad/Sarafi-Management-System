@@ -77,4 +77,32 @@ class BusinessReportsTest extends TestCase
         $this->actingAs($admin)->get(route('business.sales.index', ['sort' => 'total', 'direction' => 'asc']))
             ->assertOk()->assertSeeInOrder(['SAL-SORT-LOW', 'SAL-SORT-HIGH']);
     }
+
+    public function test_sales_pagination_keeps_search_status_and_stable_order_for_equal_dates(): void
+    {
+        $this->seed();
+        $admin = User::factory()->create();
+        $admin->roles()->attach(Role::where('slug', 'admin')->firstOrFail());
+        $warehouse = Warehouse::firstOrFail();
+        foreach (range(1, 18) as $i) {
+            Sale::create([
+                'sale_number' => $i === 18 ? 'OTHER-18' : sprintf('PAGE-%02d', $i),
+                'warehouse_id' => $warehouse->id, 'created_by' => $admin->id,
+                'document_date' => today(), 'currency_code' => 'AFN', 'exchange_rate_to_base' => '1',
+                'subtotal' => '10', 'discount_total' => '0', 'total_amount' => '10', 'total_amount_base' => '10',
+                'status' => $i === 17 ? 'draft' : 'posted',
+            ]);
+        }
+
+        $params = ['search' => 'PAGE-', 'status' => 'posted', 'sort' => 'date', 'direction' => 'asc'];
+        $first = $this->actingAs($admin)->get(route('business.sales.index', $params))
+            ->assertOk()->assertSeeInOrder(['PAGE-01', 'PAGE-15'])->assertDontSee('PAGE-16');
+        $next = $first->viewData('records')->nextPageUrl();
+        $this->assertNotNull($next);
+        $first->assertSee($next);
+        parse_str(parse_url($next, PHP_URL_QUERY), $query);
+        $this->assertEquals($params + ['page' => '2'], $query);
+        $this->get($next)->assertOk()->assertSee('PAGE-16')
+            ->assertDontSee('PAGE-15')->assertDontSee('PAGE-17')->assertDontSee('OTHER-18');
+    }
 }
