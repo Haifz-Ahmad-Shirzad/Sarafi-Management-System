@@ -39,6 +39,8 @@ class StripeTestCheckoutTest extends TestCase
         $http->shouldReceive('request')->andReturnUsing(function ($method, $url, $headers, $params) {
             $expired = str_ends_with($url, '/expire');
             if ($method === 'post' && ! $expired) {
+                $this->assertSame(['card'], $params['allowed_payment_method_types']);
+                $this->assertArrayNotHasKey('payment_method_types', $params);
                 $this->assertSame(15050, $params['line_items'][0]['price_data']['unit_amount']);
                 $this->assertSame('afn', $params['line_items'][0]['price_data']['currency']);
                 $this->assertSame(DB::table('stripe_test_checkouts')->value('id'), $params['metadata']['attempt']);

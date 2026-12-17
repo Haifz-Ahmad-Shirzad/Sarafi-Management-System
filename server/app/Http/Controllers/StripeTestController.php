@@ -75,7 +75,7 @@ class StripeTestController extends Controller
             $session = $row->session_id
                 ? $client->checkout->sessions->retrieve($row->session_id)
                 : $client->checkout->sessions->create([
-                    'mode' => 'payment', 'payment_method_types' => ['card'],
+                    'mode' => 'payment', 'allowed_payment_method_types' => ['card'],
                     'success_url' => $url, 'cancel_url' => $url.'?back=1',
                     'metadata' => ['attempt' => $row->id],
                     'payment_intent_data' => ['metadata' => ['attempt' => $row->id]],
